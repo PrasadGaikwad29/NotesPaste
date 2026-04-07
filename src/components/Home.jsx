@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { addToPastes, updateToPastes } from "../redux/pasteSlice";
@@ -10,6 +10,8 @@ const Home = () => {
   const pasteId = searchParams.get("pasteId");
   const dispatch = useDispatch();
   const allPastes = useSelector((state) => state.paste.pastes);
+
+  const textareaRef = useRef(null);
 
   useEffect(() => {
     if (pasteId) {
@@ -23,49 +25,64 @@ const Home = () => {
 
   const createPaste = () => {
     const paste = {
-      tittle: tittle,
-      value: value,
+      tittle,
+      value,
       _id: pasteId || Date.now().toString(36),
       createdAt: new Date().toISOString(),
     };
-    if (pasteId) {
-      dispatch(updateToPastes(paste));
-    } else {
-      dispatch(addToPastes(paste));
-    }
+
+    pasteId ? dispatch(updateToPastes(paste)) : dispatch(addToPastes(paste));
+
     setTittle("");
     setValue("");
     setSearchParams({});
   };
 
   return (
-    <div className=" flex justify-center items-center min-h-screen px-4 ">
-      <div className=" mt-[-50px] w-full max-w-4xl bg-gray-900 shadow-2xl border border-gray-800 rounded-2xl p-6">
-        {/* Title like a notebook heading */}
+    <div className="flex justify-center px-4 py-6">
+      <div className="w-full max-w-4xl bg-[#fffef8] shadow-xl rounded-xl p-6">
+        {/* Title */}
         <input
-          className=" w-full mb-6 p-3 text-2xl font-semibold rounded-lg bg-transparent border-b-2 border-gray-700 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500"
+          className="w-full mb-4 text-2xl font-semibold bg-transparent border-b border-gray-400 text-gray-800 placeholder-gray-400 focus:outline-none"
           type="text"
-          placeholder="Notebook Title..."
+          placeholder="Notes Title"
           value={tittle}
           onChange={(e) => setTittle(e.target.value)}
         />
 
-        {/* Notebook style textarea */}
-        <div className="relative ">
-          <div className=" absolute inset-0 bg-gradient-to-b from-transparent to-transparent [background-size:40px_40px] [background-image:linear-gradient(to_bottom,#374151_1px,transparent_1px)] rounded-lg pointer-events-none" />
+        {/* Notebook */}
+        <div
+          className="relative cursor-text"
+          onClick={() => textareaRef.current?.focus()}
+        >
+          {/* Red margin */}
+          <div className="absolute top-0 left-10 h-full w-[2px] bg-red-400 opacity-60"></div>
+
+          {/* Lines */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, transparent 29px, #93c5fd 30px)",
+              backgroundSize: "100% 30px",
+            }}
+          ></div>
+
+          {/* Textarea */}
           <textarea
-            className=" w-full h-[400px] p-4 rounded-lg bg-transparent border border-gray-700 text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono tracking-wide relative z-10 resize-none"
+            ref={textareaRef}
+            className="custom-scrollbar relative z-10 w-full h-[420px] pl-14 pr-4 pt-2 pb-4 bg-transparent text-gray-800 font-mono leading-[30px] resize-none focus:outline-none overflow-y-auto"
             placeholder="Start writing your notes..."
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
         </div>
 
-        {/* Button at bottom like saving notebook */}
+        {/* Button */}
         <div className="mt-6 flex justify-end">
           <button
             onClick={createPaste}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow transition-all"
+            className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md shadow"
           >
             {pasteId ? "Update Note" : "Save Note"}
           </button>
